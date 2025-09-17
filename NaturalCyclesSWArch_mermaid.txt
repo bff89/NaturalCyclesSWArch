@@ -1,0 +1,76 @@
+---
+config:
+  look: classic
+  theme: default
+---
+flowchart LR
+    U["User<br/>(via App/Web)"] 
+    W["Wearable (Apple Watch/Oura)"]
+
+  %%================= Subgraph: Core System (Vertical) =================
+  subgraph APP [**Natural Cycles - SW Arch**]
+    style APP stroke:#000,stroke-width:2px,rx:10px,ry:10px
+    I["Input Validation & Preprocessing <br/>(normalize temps, date checks)"]
+    A["Algorithm Core<br/>(Fertility Determination Engine)"]
+    M["Mode Manager<br/>(Prevent / Plan / Pregnancy)"]
+    UI["UI & Notifications<br/>(Green/Red days, guidance, labeling)"]
+    S["Secure Storage"]
+  end
+
+  %%================= Core Flow (Top → Bottom) =================
+  U -->|manual basal body temp, menses dates,<br/>LH/preg test results| I
+  W -->|automated temperature feed| I
+  I -->|validated/cleaned records| A
+  A -->|"daily fertility status (red/green),<br/>ovulation estimate, confidence"| UI
+  M -->|presentation| UI
+  M --> |Mode| I
+  UI -->|User Feedback| U
+  A -->|model telemetry, decisions, confidence| S
+
+  %%================= Notes (blue) =================
+  I --o Note1["Note: Accepts manual two-decimal BBT or wearable; supports optional LH/preg entry"]
+  A --o Note2["Note: Algorithm validated on ~15,570 women"]
+  APP --o SpecialControls["Special Controls: clinical performance testing, human factors, SW V&V, cybersecurity, labeling"]
+
+  %%================= Requirements (green, left) =================
+  req1["Requirement: Intended use 18+; contraception & conception modes"] -.-> risk2
+  req2["Requirement: Human factors validation & clear labeling"] -.-> risk1
+  req3["Requirement: Cybersecurity program & vulnerability mgmt"] -.-> risk3
+
+  %%================= Risks (red, right) =================
+  risk1["Risk: Unintended pregnancy; Mitigations: clinical validation, labeling, HF training"] -.-> UI
+  risk2["Risk: Data integrity or sync errors; Mitigations: input QC, wearables validation study"] -.-> I
+  risk3["Risk: Privacy breach; Mitigations: encryption, least privilege, logging"] -.-> S
+
+  %%================= Styling =================
+  %% Notes
+  classDef noteNode stroke:#00f,stroke-width:2px,fill:#fff,color:#000;
+  class Note1,Note2,SpecialControls noteNode;
+
+  %% Requirements
+  classDef reqNode stroke:#0a0,stroke-width:2px,fill:#fff,color:#000;
+  class req1,req2,req3 reqNode;
+
+  %% Risks
+  classDef riskNode stroke:#f00,stroke-width:2px,fill:#fff,color:#000;
+  class risk1,risk2,risk3 riskNode;
+
+  %% Core components
+  classDef coreNode stroke:#000,stroke-width:2px,fill:#fff,color:#000;
+  class U,W,I,A,M,UI,S coreNode;
+
+  %%================= Connector Coloring =================
+  %% Notes (blue connectors)
+  linkStyle 8 stroke:#00f,stroke-width:2px
+  linkStyle 9 stroke:#00f,stroke-width:2px
+  linkStyle 10 stroke:#00f,stroke-width:2px
+
+  %% Requirements (green connectors)
+  linkStyle 11 stroke:#0a0,stroke-width:2px
+  linkStyle 12 stroke:#0a0,stroke-width:2px
+  linkStyle 13 stroke:#0a0,stroke-width:2px
+
+  %% Risks (red connectors)
+  linkStyle 14 stroke:#f00,stroke-width:2px
+  linkStyle 15 stroke:#f00,stroke-width:2px
+  linkStyle 16 stroke:#f00,stroke-width:2px
